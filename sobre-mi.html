@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sobre mí — Noxe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { cursor: none !important; }
+
+    #cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #888;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: background 1.2s ease, filter 0.15s ease;
+      will-change: transform;
+    }
+
+    #cursor.moving { filter: blur(2.5px); }
+
+    :root {
+      --fg: #1a1a1a;
+      --muted: #ffffff;
+      --border: rgba(0,0,0,0.15);
+      --form-bg: rgba(255,255,255,0.5);
+    }
+
+    html.dark {
+      --fg: #e8e6e1;
+      --muted: #888;
+      --border: rgba(255,255,255,0.1);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(230, 70, 20, 0.95) 0%, transparent 70%),
+        radial-gradient(ellipse at 100% 50%, rgba(30, 90, 220, 0.9) 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 50%, rgba(235, 140, 80, 0.4) 0%, transparent 65%),
+        #ffffff;
+      color: var(--fg);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    html.dark body {
+      background:
+        radial-gradient(ellipse at 15% 85%, rgba(210, 55, 15, 0.85) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 55%, rgba(0, 155, 145, 0.75) 0%, transparent 52%),
+        radial-gradient(ellipse at 60% 90%, rgba(220, 110, 20, 0.4) 0%, transparent 40%),
+        #070707;
+    }
+
+    /* NAV */
+    nav {
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--fg);
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      background: var(--fg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-mark span {
+      color: #f0eeea;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    html.dark .logo-mark { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); }
+    html.dark .logo-mark span { color: #fff; }
+
+    .logo-name {
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul a {
+      text-decoration: none;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover, nav ul a.active { color: var(--fg); }
+
+    html:not(.dark) nav ul a { color: #1a1a1a; }
+    html:not(.dark) nav ul a:hover { color: #555; }
+    html:not(.dark) .logo-name { color: #1a1a1a; }
+    html:not(.dark) .theme-toggle { color: #1a1a1a; border-color: rgba(0,0,0,0.2); }
+    html:not(.dark) .hamburger span { background: #1a1a1a; }
+
+    #side-controls {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+
+    @media (max-width: 600px) {
+      #side-controls { display: none; }
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .lang-toggle:hover { color: var(--fg); border-color: var(--fg); }
+    html:not(.dark) .lang-toggle { color: #1a1a1a; border-color: rgba(0,0,0,0.2); }
+
+    .theme-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s, border-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .theme-toggle:hover { color: var(--fg); border-color: var(--fg); }
+    .theme-toggle .icon { font-size: 0.85rem; }
+
+    /* CONTENT */
+    .about {
+      flex: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 5rem 2rem 6rem;
+    }
+
+    .about-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .about h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 200;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 2.5rem;
+    }
+
+    .about h1 em {
+      font-style: italic;
+      color: var(--muted);
+    }
+
+    .about-body p {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .about-body p:last-child { margin-bottom: 0; }
+
+    .divider {
+      width: 32px;
+      height: 1px;
+      background: var(--border);
+      margin: 2.5rem 0;
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      transition: border-color 0.2s;
+    }
+
+    .contact-link:hover { border-color: var(--fg); }
+
+    /* FOOTER */
+    footer {
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      nav ul, .theme-toggle, .lang-toggle { display: none; }
+      nav { padding: 1.5rem; }
+      nav ul { gap: 1.2rem; }
+      .about { padding: 3rem 1.5rem 4rem; }
+      footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="logo" href="index.html">
+      <div class="logo-mark"><span>N</span></div>
+      <span class="logo-name">Noxe</span>
+    </a>
+    <ul>
+      <li><a href="index.html" data-i18n="nav-work">Trabajo</a></li>
+      <li><a href="sobre-mi.html" class="active" data-i18n="nav-about">Sobre mí</a></li>
+      <li><a href="resenas.html" data-i18n="nav-reviews">Reseñas</a></li>
+      <li><a href="index.html#subscribe" data-i18n="nav-subscribe">Suscribirse</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">EN</button>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+        <span class="icon" id="themeIcon">☽</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="about">
+    <p class="about-tag" data-i18n="page-tag">Sobre nosotros</p>
+    <h1 data-i18n-html="about-h1">Somos Noxe.<br><em>Encantados de conocerte.</em></h1>
+
+    <div class="about-body">
+      <p data-i18n="about-p1">Noxe es una agencia especializada en creación de webs y automatización de empresas. Ayudamos a negocios a crecer con soluciones digitales a medida.</p>
+      <p data-i18n="about-p2">Creemos que la tecnología bien aplicada transforma empresas. Por eso combinamos diseño cuidado con procesos inteligentes que ahorran tiempo y dinero.</p>
+      <p data-i18n="about-p3">Este es nuestro espacio — un lugar para mostrar nuestro trabajo y conectar con quienes quieren llevar su negocio al siguiente nivel.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <a class="contact-link" href="mailto:lukavangrinsven@gmail.com">
+      <span data-i18n="contact-link">Escríbenos →</span>
+    </a>
+  </main>
+
+  <footer>
+    <span>© 2026 Noxe</span>
+    <span data-i18n="footer-made">Hecho con calma.</span>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = dark ? '○' : '☽';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.getElementById('themeIcon').textContent = '○';
+      document.getElementById('themeLabel').textContent = 'Light';
+    }
+  </script>
+
+  <!-- STICK FIGURE -->
+  <div id="stickman-wrap">
+    <div id="stickman-bubble"><span id="stickman-msg">¡Hola! 👋</span></div>
+    <svg id="stickman-svg" viewBox="0 0 64 50" width="54" height="54"
+         fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="25" r="20" stroke-width="2.5"/>
+      <circle cx="24" cy="22" r="2.5" fill="currentColor" stroke="none"/>
+      <circle cx="40" cy="22" r="2.5" fill="currentColor" stroke="none"/>
+      <path d="M22 30 Q32 39 42 30" stroke-width="2.2" fill="none"/>
+    </svg>
+  </div>
+
+  <style>
+    #stickman-wrap {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      z-index: 990;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      animation: stick-bounce 2.4s ease-in-out infinite;
+    }
+    #stickman-svg { color: var(--fg); }
+    #stickman-bubble {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 14px;
+      padding: 0.3rem 0.7rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      color: #1a1a1a;
+      margin-bottom: 0.4rem;
+      white-space: nowrap;
+      position: relative;
+    }
+    #stickman-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px; left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(255,255,255,0.85);
+      border-bottom: none;
+    }
+    @keyframes stick-bounce {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-5px); }
+    }
+    html.dark #stickman-bubble { background: rgba(30,30,30,0.85); border-color: rgba(255,255,255,0.1); color: #e8e6e1; }
+    html.dark #stickman-bubble::after { border-top-color: rgba(30,30,30,0.85); }
+    @media (max-width: 640px) {
+      #stickman-wrap { bottom: 1rem; right: 1rem; transform: scale(0.85); transform-origin: bottom right; }
+    }
+  </style>
+  <script>
+    const msgs = ['¡Hola! 👋', '¡Bienvenido!', '¡Qué guapo!', '¡Suscríbete!', '¡Hasta pronto!'];
+    let msgIdx = 0;
+    setInterval(() => { msgIdx = (msgIdx + 1) % msgs.length; document.getElementById('stickman-msg').textContent = msgs[msgIdx]; }, 3000);
+  </script>
+
+  <div id="cursor"></div>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    let moveTimer;
+
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      cursor.classList.add('moving');
+      clearTimeout(moveTimer);
+      moveTimer = setTimeout(() => cursor.classList.remove('moving'), 100);
+    });
+
+    const greys = ['#aaaaaa','#777777','#bbbbbb','#555555','#999999','#cccccc','#666666'];
+    let gi = 0;
+    setInterval(() => {
+      gi = (gi + 1) % greys.length;
+      cursor.style.background = greys[gi];
+    }, 1400);
+  </script>
+
+  <script>
+    (function() {
+      var T = {
+        es: {
+          'nav-work': 'Trabajo', 'nav-about': 'Sobre mí', 'nav-reviews': 'Reseñas', 'nav-subscribe': 'Suscribirse',
+          'page-tag': 'Sobre nosotros',
+          'about-h1': 'Somos Noxe.<br><em>Encantados de conocerte.</em>',
+          'about-p1': 'Noxe es una agencia especializada en creación de webs y automatización de empresas. Ayudamos a negocios a crecer con soluciones digitales a medida.',
+          'about-p2': 'Creemos que la tecnología bien aplicada transforma empresas. Por eso combinamos diseño cuidado con procesos inteligentes que ahorran tiempo y dinero.',
+          'about-p3': 'Este es nuestro espacio — un lugar para mostrar nuestro trabajo y conectar con quienes quieren llevar su negocio al siguiente nivel.',
+          'contact-link': 'Escríbenos →',
+          'footer-made': 'Hecho con calma.'
+        },
+        en: {
+          'nav-work': 'Work', 'nav-about': 'About', 'nav-reviews': 'Reviews', 'nav-subscribe': 'Subscribe',
+          'page-tag': 'About us',
+          'about-h1': 'We are Noxe.<br><em>Nice to meet you.</em>',
+          'about-p1': 'Noxe is an agency specialised in web creation and business automation. We help companies grow with tailored digital solutions.',
+          'about-p2': 'We believe that well-applied technology transforms businesses. That\'s why we combine thoughtful design with smart processes that save time and money.',
+          'about-p3': 'This is our space — a place to showcase our work and connect with those who want to take their business to the next level.',
+          'contact-link': 'Write to us →',
+          'footer-made': 'Made with calm.'
+        }
+      };
+      var lang = localStorage.getItem('lang') || 'es';
+      function applyLang(l) {
+        document.querySelectorAll('[data-i18n]').forEach(function(el) {
+          var k = el.getAttribute('data-i18n');
+          if (T[l][k] !== undefined) el.textContent = T[l][k];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(function(el) {
+          var k = el.getAttribute('data-i18n-html');
+          if (T[l][k] !== undefined) el.innerHTML = T[l][k];
+        });
+        var btn = document.getElementById('langToggle');
+        if (btn) btn.textContent = l === 'es' ? 'EN' : 'ES';
+        document.documentElement.lang = l;
+      }
+      window.toggleLang = function() {
+        lang = lang === 'es' ? 'en' : 'es';
+        localStorage.setItem('lang', lang);
+        applyLang(lang);
+      };
+      applyLang(lang);
+    })();
+  </script>
+</body>
+</html>

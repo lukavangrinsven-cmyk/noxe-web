@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noxe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=DM+Sans:wght@200;300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { cursor: none !important; }
+
+    #cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: #888;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: background 1.2s ease, filter 0.15s ease;
+      will-change: transform;
+    }
+
+    #cursor.moving {
+      filter: blur(2.5px);
+    }
+
+    :root {
+      --bg: transparent;
+      --fg: #1a1a1a;
+      --accent: #333;
+      --muted: #ffffff;
+      --border: rgba(0,0,0,0.15);
+      --form-bg: rgba(255,255,255,0.5);
+    }
+
+    html.dark {
+      --fg: #e8e6e1;
+      --muted: #888;
+      --border: rgba(255,255,255,0.1);
+      --form-bg: rgba(255,255,255,0.05);
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(230, 70, 20, 0.95) 0%, transparent 70%),
+        radial-gradient(ellipse at 100% 50%, rgba(30, 90, 220, 0.9) 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 50%, rgba(235, 140, 80, 0.4) 0%, transparent 65%),
+        #ffffff;
+      color: var(--fg);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    html.dark body {
+      background:
+        radial-gradient(ellipse at 15% 85%, rgba(210, 55, 15, 0.85) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 55%, rgba(0, 155, 145, 0.75) 0%, transparent 52%),
+        radial-gradient(ellipse at 60% 90%, rgba(220, 110, 20, 0.4) 0%, transparent 40%),
+        #070707;
+    }
+
+    /* NAV */
+    nav {
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--fg);
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      background: var(--fg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-mark span {
+      color: #f0eeea;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    html.dark .logo-mark { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); }
+    html.dark .logo-mark span { color: #fff; }
+
+    .logo-name {
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul a {
+      text-decoration: none;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover { color: var(--fg); }
+
+    html:not(.dark) nav ul a { color: #1a1a1a; }
+    html:not(.dark) nav ul a:hover { color: #555; }
+    html:not(.dark) .logo-name { color: #1a1a1a; }
+    html:not(.dark) .theme-toggle { color: #1a1a1a; border-color: rgba(0,0,0,0.2); }
+    html:not(.dark) .hamburger span { background: #1a1a1a; }
+
+    /* HERO */
+    .hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10rem 2rem 8rem;
+    }
+
+    .hero-tag {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.8rem);
+      font-weight: 200;
+      line-height: 1.15;
+      max-width: 700px;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: #ffffff;
+    }
+
+    html.dark .hero h1 em {
+      color: var(--muted);
+    }
+
+    .hero p {
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 440px;
+      line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    /* COUNTER */
+    #counter-section {
+      display: flex;
+      justify-content: center;
+      padding: 2rem 2rem 4rem;
+    }
+
+    .counter-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .counter-number {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 200;
+      letter-spacing: -0.03em;
+      color: var(--fg);
+      line-height: 1;
+    }
+
+    .counter-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* SUBSCRIPTION */
+    #subscribe {
+      padding: 5rem 2rem 7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #subscribe h2 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 200;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    #subscribe p {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      max-width: 360px;
+      line-height: 1.6;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .contact-row {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--fg);
+      background: var(--form-bg);
+      outline: none;
+      resize: none;
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder { color: var(--muted); }
+
+    .contact-form button {
+      align-self: flex-end;
+      border: none;
+      background: rgba(255,255,255,0.9);
+      color: #1a1a1a;
+      padding: 0.85rem 1.8rem;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .contact-form button:hover { background: #fff; }
+    html.dark .contact-form button { background: rgba(255,255,255,0.15); color: #eee; }
+    html.dark .contact-form button:hover { background: rgba(255,255,255,0.25); }
+
+    /* SUCCESS STATE */
+    .success-msg {
+      display: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .contact-row { flex-direction: column; }
+      .contact-form button { align-self: stretch; text-align: center; }
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 1.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* OPINIONES */
+    #opiniones {
+      padding: 5rem 2rem 6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    #opiniones h2 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 200;
+      margin-bottom: 0.75rem;
+    }
+
+    #opiniones > p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .opinion-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .opinion-form input,
+    .opinion-form textarea {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--fg);
+      background: var(--form-bg);
+      resize: none;
+      outline: none;
+    }
+
+    .opinion-form input::placeholder,
+    .opinion-form textarea::placeholder { color: var(--muted); }
+
+    .opinion-form button {
+      align-self: flex-end;
+      border: none;
+      background: rgba(255,255,255,0.9);
+      color: #1a1a1a;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.8rem;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .opinion-form button:hover { background: #fff; }
+
+    html.dark .opinion-form button { background: rgba(255,255,255,0.15); color: #eee; }
+    html.dark .opinion-form button:hover { background: rgba(255,255,255,0.25); }
+
+    .op-msg {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.75rem;
+      min-height: 1.2em;
+    }
+
+    .carrusel-wrap {
+      margin-top: 3rem;
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+    }
+
+    .carrusel-track {
+      overflow: hidden;
+      border-radius: 6px;
+    }
+
+    .carrusel-inner {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(.4,0,.2,1);
+    }
+
+    .comentario {
+      min-width: 100%;
+      background: var(--form-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.4rem 1.5rem;
+      text-align: left;
+      box-sizing: border-box;
+    }
+
+    .comentario-nombre {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fg);
+      margin-bottom: 0.4rem;
+    }
+
+    .comentario-texto {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .comentario-fecha {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      opacity: 0.6;
+    }
+
+    .carrusel-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.2rem;
+    }
+
+    .carrusel-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 50%;
+      width: 32px; height: 32px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .carrusel-btn:hover { color: var(--fg); border-color: var(--fg); }
+    .carrusel-btn:disabled { opacity: 0.25; cursor: default; }
+
+    .carrusel-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .carrusel-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+      opacity: 0.3;
+      transition: opacity 0.2s;
+      cursor: pointer;
+    }
+
+    .carrusel-dot.active { opacity: 1; }
+
+    /* DARK MODE TOGGLE */
+    .theme-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s, border-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .theme-toggle:hover { color: var(--fg); border-color: var(--fg); }
+
+    .theme-toggle .icon { font-size: 0.85rem; }
+
+    body { transition: background 0.3s, color 0.3s; }
+
+    /* HAMBURGER */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: var(--fg);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* MOBILE NAV DRAWER */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 0% 50%, rgba(230, 70, 20, 0.95) 0%, transparent 70%),
+        radial-gradient(ellipse at 100% 50%, rgba(30, 90, 220, 0.9) 0%, transparent 70%),
+        radial-gradient(ellipse at 50% 50%, rgba(235, 140, 80, 0.4) 0%, transparent 65%),
+        #ffffff;
+      z-index: 500;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    html.dark .nav-drawer {
+      background: linear-gradient(to right, #1a1a1a, #3a3a3a);
+    }
+
+    .nav-drawer.open { display: flex; }
+
+    .nav-drawer a {
+      text-decoration: none;
+      color: var(--fg);
+      font-size: 1.6rem;
+      font-weight: 200;
+      letter-spacing: 0.04em;
+      transition: opacity 0.2s;
+    }
+
+    .nav-drawer a:hover { opacity: 0.5; }
+
+    .nav-drawer-close {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    /* TABLET */
+    @media (max-width: 900px) {
+      nav { padding: 1.5rem 2rem; }
+      .hero { padding: 4rem 1.5rem 3rem; }
+      #opiniones, #subscribe { padding: 3.5rem 1.5rem 4rem; }
+      footer { padding: 1.5rem 2rem; }
+    }
+
+    #side-controls {
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 800;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+
+    @media (max-width: 640px) {
+      #side-controls { display: none; }
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-toggle {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.4rem 0.75rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .lang-toggle:hover { color: var(--fg); border-color: var(--fg); }
+    html:not(.dark) .lang-toggle { color: #1a1a1a; border-color: rgba(0,0,0,0.2); }
+
+    /* MOBILE */
+    @media (max-width: 640px) {
+      /* hide desktop nav links, show hamburger */
+      nav ul, .theme-toggle, .lang-toggle { display: none; }
+      .hamburger { display: flex; }
+
+      nav { padding: 1.25rem 1.5rem; }
+
+      .hero { padding: 3.5rem 1.25rem 2.5rem; }
+      .hero p { margin-bottom: 0; }
+
+      #opiniones { padding: 3rem 1.25rem 3.5rem; }
+      #opiniones > p { max-width: 100%; }
+
+      .opinion-form { max-width: 100%; }
+      .opinion-form button { align-self: stretch; }
+
+      .carrusel-wrap { max-width: 100%; }
+
+      #subscribe { padding: 3rem 1.25rem 4rem; }
+
+      .subscribe-form {
+        flex-direction: column;
+        border-radius: 6px;
+      }
+      .subscribe-form button {
+        border-radius: 0 0 4px 4px;
+        text-align: center;
+      }
+
+      footer {
+        flex-direction: column;
+        gap: 0.4rem;
+        text-align: center;
+        padding: 1.25rem 1.5rem;
+      }
+
+      /* hide custom cursor on touch */
+      #cursor { display: none; }
+      * { cursor: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="logo" href="#">
+      <div class="logo-mark"><span>N</span></div>
+      <span class="logo-name">Noxe</span>
+    </a>
+    <ul>
+      <li><a href="#" data-i18n="nav-work">Trabajo</a></li>
+      <li><a href="sobre-mi.html" data-i18n="nav-about">Sobre mí</a></li>
+      <li><a href="resenas.html" data-i18n="nav-reviews">Reseñas</a></li>
+      <li><a href="#subscribe" data-i18n="nav-subscribe">Suscribirse</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">EN</button>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+        <span class="icon" id="themeIcon">☽</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE DRAWER -->
+  <div class="nav-drawer" id="navDrawer">
+    <button class="nav-drawer-close" onclick="toggleDrawer()">✕</button>
+    <a href="#" onclick="toggleDrawer()" data-i18n="nav-work">Trabajo</a>
+    <a href="sobre-mi.html" data-i18n="nav-about">Sobre mí</a>
+    <a href="resenas.html" data-i18n="nav-reviews">Reseñas</a>
+    <a href="#subscribe" onclick="toggleDrawer()" data-i18n="nav-subscribe">Suscribirse</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+<h1 data-i18n-html="hero-h1">Diseñamos ideas<br>y <em>perspectivas propias</em></h1>
+    <p data-i18n="hero-p">Un espacio donde comparto mi trabajo, reflexiones y proyectos. Sin ruido, solo lo que importa.</p>
+  </section>
+
+  <!-- COUNTER -->
+  <section id="counter-section">
+    <div class="counter-item">
+      <span class="counter-number" id="visitorCount">0</span>
+      <span class="counter-label" data-i18n="counter-label">visitas a la web</span>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="subscribe">
+    <h2 data-i18n="sub-h2">Hablemos</h2>
+    <p data-i18n="sub-p">¿Tienes un proyecto en mente o simplemente quieres decir hola? Escríbeme.</p>
+
+    <form class="contact-form" onsubmit="handleContact(event)">
+      <div class="contact-row">
+        <input type="text" id="contactNombre" data-i18n-ph="sub-name" placeholder="Tu nombre" required />
+        <input type="email" id="contactEmail" data-i18n-ph="sub-input" placeholder="tu@correo.com" required />
+      </div>
+      <textarea id="contactMsg" data-i18n-ph="sub-msg" placeholder="Tu mensaje..." rows="4" required></textarea>
+      <button type="submit" data-i18n="sub-btn">Enviar mensaje</button>
+    </form>
+
+    <p class="success-msg" id="successMsg" data-i18n="sub-success">Mensaje enviado — te respondo pronto.</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 Noxe</span>
+    <span data-i18n="footer-made">Hecho con calma.</span>
+  </footer>
+
+  <script>
+    const API = 'http://localhost:3000/api/comentarios';
+
+    let carruselIndex = 0;
+    let carruselTotal = 0;
+
+    async function cargarComentarios() {
+      try {
+        const res  = await fetch(API);
+        const data = await res.json();
+        const items = data.slice().reverse();
+        carruselTotal = items.length;
+
+        const wrap  = document.getElementById('carruselWrap');
+        const inner = document.getElementById('carruselInner');
+        const dots  = document.getElementById('carruselDots');
+
+        if (!carruselTotal) { wrap.style.display = 'none'; return; }
+
+        inner.innerHTML = items.map(c => `
+          <div class="comentario">
+            <div class="comentario-nombre">${escapeHtml(c['Nombre'])}</div>
+            <div class="comentario-texto">${escapeHtml(c['Opinión'])}</div>
+            <div class="comentario-fecha">${c['Fecha']}</div>
+          </div>`).join('');
+
+        dots.innerHTML = items.map((_, i) =>
+          `<span class="carrusel-dot${i === 0 ? ' active' : ''}" onclick="irA(${i})"></span>`
+        ).join('');
+
+        wrap.style.display = 'block';
+        carruselIndex = 0;
+        actualizarCarrusel();
+        reiniciarAuto();
+      } catch (_) {}
+    }
+
+    function actualizarCarrusel() {
+      document.getElementById('carruselInner').style.transform =
+        `translateX(-${carruselIndex * 100}%)`;
+      document.querySelectorAll('.carrusel-dot').forEach((d, i) =>
+        d.classList.toggle('active', i === carruselIndex));
+      document.getElementById('btnPrev').disabled = carruselIndex === 0;
+      document.getElementById('btnNext').disabled = carruselIndex === carruselTotal - 1;
+    }
+
+    function moverCarrusel(dir) {
+      carruselIndex = (carruselIndex + dir + carruselTotal) % carruselTotal;
+      actualizarCarrusel();
+      reiniciarAuto();
+    }
+
+    function irA(i) {
+      carruselIndex = i;
+      actualizarCarrusel();
+      reiniciarAuto();
+    }
+
+    function moverAuto() {
+      carruselIndex = (carruselIndex + 1) % carruselTotal;
+      actualizarCarrusel();
+    }
+
+    let autoTimer;
+    function reiniciarAuto() {
+      clearInterval(autoTimer);
+      if (carruselTotal > 1) autoTimer = setInterval(moverAuto, 3500);
+    }
+
+    async function enviarOpinion(e) {
+      e.preventDefault();
+      const nombre  = document.getElementById('opNombre').value;
+      const opinion = document.getElementById('opTexto').value;
+      const msg     = document.getElementById('opMsg');
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nombre, opinion })
+        });
+        if (res.ok) {
+          msg.textContent = 'Gracias por tu opinión.';
+          e.target.reset();
+          cargarComentarios();
+        } else {
+          msg.textContent = 'Algo salió mal. Inténtalo de nuevo.';
+        }
+      } catch (_) {
+        msg.textContent = 'No se pudo conectar con el servidor.';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    cargarComentarios();
+
+    // Visitor counter
+    (async function() {
+      try {
+        const res  = await fetch('http://localhost:3000/api/visitors', { method: 'POST' });
+        const data = await res.json();
+        const target = data.count;
+        const el = document.getElementById('visitorCount');
+        const duration = 1800;
+        const start = performance.now();
+        function update(now) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.floor(eased * target).toLocaleString();
+          if (p < 1) requestAnimationFrame(update);
+          else el.textContent = target.toLocaleString();
+        }
+        requestAnimationFrame(update);
+      } catch (_) {}
+    })();
+
+    function handleContact(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('contactNombre').value;
+      const email  = document.getElementById('contactEmail').value;
+      const msg    = document.getElementById('contactMsg').value;
+      window.location.href = `mailto:lukavangrinsven@gmail.com?subject=Contacto de ${encodeURIComponent(nombre)}&body=${encodeURIComponent(msg)}%0A%0A${encodeURIComponent(email)}`;
+      document.getElementById('successMsg').style.display = 'block';
+      e.target.reset();
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById('navDrawer');
+      const burger = document.getElementById('hamburger');
+      drawer.classList.toggle('open');
+      burger.classList.toggle('open');
+      document.body.style.overflow = drawer.classList.contains('open') ? 'hidden' : '';
+    }
+
+    function toggleTheme() {
+      const dark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = dark ? '○' : '☽';
+      document.getElementById('themeLabel').textContent = dark ? 'Light' : 'Dark';
+      localStorage.setItem('theme', dark ? 'dark' : 'light');
+    }
+
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+      document.getElementById('themeIcon').textContent = '○';
+      document.getElementById('themeLabel').textContent = 'Light';
+    }
+  </script>
+
+  <!-- STICK FIGURE -->
+  <div id="stickman-wrap">
+    <div id="stickman-bubble"><span id="stickman-msg">¡Hola!</span></div>
+    <svg id="stickman-svg" viewBox="0 0 64 50" width="54" height="54"
+         fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="25" r="20" stroke-width="2.5"/>
+      <circle cx="24" cy="22" r="2.5" fill="currentColor" stroke="none"/>
+      <circle cx="40" cy="22" r="2.5" fill="currentColor" stroke="none"/>
+      <path d="M22 30 Q32 39 42 30" stroke-width="2.2" fill="none"/>
+    </svg>
+  </div>
+
+  <style>
+    #stickman-wrap {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 990;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      animation: stick-bounce 2.4s ease-in-out infinite;
+    }
+    #stickman-svg { color: var(--fg); }
+    #stickman-bubble {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 14px;
+      padding: 0.3rem 0.7rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      color: #1a1a1a;
+      margin-bottom: 0.4rem;
+      white-space: nowrap;
+      position: relative;
+    }
+    #stickman-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(255,255,255,0.85);
+      border-bottom: none;
+    }
+    @keyframes stick-bounce {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-5px); }
+    }
+    html.dark #stickman-bubble {
+      background: rgba(30,30,30,0.85);
+      border-color: rgba(255,255,255,0.1);
+      color: #e8e6e1;
+    }
+    html.dark #stickman-bubble::after { border-top-color: rgba(30,30,30,0.85); }
+    @media (max-width: 640px) {
+      #stickman-wrap { bottom: 1rem; right: 1rem; transform: scale(0.85); transform-origin: bottom right; }
+    }
+  </style>
+
+  <script>
+    const msgs = ['¡Hola! 👋', '¡Bienvenido!', '¡Qué guapo!', '¡Suscríbete!', '¡Hasta pronto!'];
+    let msgIdx = 0;
+    setInterval(() => {
+      msgIdx = (msgIdx + 1) % msgs.length;
+      document.getElementById('stickman-msg').textContent = msgs[msgIdx];
+    }, 3000);
+  </script>
+
+  <div id="cursor"></div>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    let moveTimer;
+
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      cursor.classList.add('moving');
+      clearTimeout(moveTimer);
+      moveTimer = setTimeout(() => cursor.classList.remove('moving'), 100);
+    });
+
+    // Cycle through grey tones
+    const greys = ['#aaaaaa','#777777','#bbbbbb','#555555','#999999','#cccccc','#666666'];
+    let gi = 0;
+    setInterval(() => {
+      gi = (gi + 1) % greys.length;
+      cursor.style.background = greys[gi];
+    }, 1400);
+  </script>
+
+  <script>
+    (function() {
+      var T = {
+        es: {
+          'nav-work': 'Trabajo', 'nav-about': 'Sobre mí', 'nav-reviews': 'Reseñas', 'nav-subscribe': 'Contacto',
+          'hero-tag': 'Portfolio personal',
+          'hero-h1': 'Diseñamos ideas<br>y <em>perspectivas propias</em>',
+          'hero-p': 'Un espacio donde comparto mi trabajo, reflexiones y proyectos. Sin ruido, solo lo que importa.',
+          'sub-h2': 'Hablemos',
+          'sub-p': '¿Tienes un proyecto en mente o simplemente quieres decir hola? Escríbeme.',
+          'sub-name': 'Tu nombre', 'sub-input': 'tu@correo.com', 'sub-msg': 'Tu mensaje...',
+          'sub-btn': 'Enviar mensaje',
+          'sub-success': 'Mensaje enviado — te respondo pronto.',
+          'counter-label': 'visitas a la web',
+          'footer-made': 'Hecho con calma.'
+        },
+        en: {
+          'nav-work': 'Work', 'nav-about': 'About', 'nav-reviews': 'Reviews', 'nav-subscribe': 'Contact',
+          'hero-tag': 'Personal portfolio',
+          'hero-h1': 'Design, ideas<br>and <em>a personal perspective</em>',
+          'hero-p': 'A space where I share my work, thoughts and projects. No noise, just what matters.',
+          'sub-h2': 'Let\'s talk',
+          'sub-p': 'Have a project in mind or just want to say hi? Write to me.',
+          'sub-name': 'Your name', 'sub-input': 'your@email.com', 'sub-msg': 'Your message...',
+          'sub-btn': 'Send message',
+          'sub-success': 'Message sent — I\'ll get back to you soon.',
+          'counter-label': 'website visits',
+          'footer-made': 'Made with calm.'
+        }
+      };
+      var lang = localStorage.getItem('lang') || 'es';
+      function applyLang(l) {
+        document.querySelectorAll('[data-i18n]').forEach(function(el) {
+          var k = el.getAttribute('data-i18n');
+          if (T[l][k] !== undefined) el.textContent = T[l][k];
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(function(el) {
+          var k = el.getAttribute('data-i18n-html');
+          if (T[l][k] !== undefined) el.innerHTML = T[l][k];
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach(function(el) {
+          var k = el.getAttribute('data-i18n-ph');
+          if (T[l][k] !== undefined) el.placeholder = T[l][k];
+        });
+        var btn = document.getElementById('langToggle');
+        if (btn) btn.textContent = l === 'es' ? 'EN' : 'ES';
+        document.documentElement.lang = l;
+      }
+      window.toggleLang = function() {
+        lang = lang === 'es' ? 'en' : 'es';
+        localStorage.setItem('lang', lang);
+        applyLang(lang);
+      };
+      applyLang(lang);
+    })();
+  </script>
+</body>
+</html>
