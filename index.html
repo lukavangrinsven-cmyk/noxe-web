@@ -45,11 +45,7 @@
     }
 
     body {
-      background:
-        radial-gradient(ellipse at 0% 50%, rgba(230, 70, 20, 0.95) 0%, transparent 70%),
-        radial-gradient(ellipse at 100% 50%, rgba(30, 90, 220, 0.9) 0%, transparent 70%),
-        radial-gradient(ellipse at 50% 50%, rgba(235, 140, 80, 0.4) 0%, transparent 65%),
-        #ffffff;
+      background: #ffffff;
       color: var(--fg);
       font-family: 'Inter', sans-serif;
       min-height: 100vh;
@@ -57,12 +53,45 @@
       flex-direction: column;
     }
 
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 15% 85%, rgba(210, 55, 15, 0.85) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 55%, rgba(0, 155, 145, 0.75) 0%, transparent 52%),
+        radial-gradient(ellipse at 60% 90%, rgba(220, 110, 20, 0.4) 0%, transparent 40%),
+        #ffffff;
+      animation: light-bg-shift 20s ease-in-out infinite;
+    }
+
+    @keyframes light-bg-shift {
+      0%,  100% { filter: hue-rotate(0deg)   brightness(1);    }
+      25%        { filter: hue-rotate(40deg)  brightness(1.03); }
+      50%        { filter: hue-rotate(90deg)  brightness(0.97); }
+      75%        { filter: hue-rotate(-30deg) brightness(1.02); }
+    }
+
     html.dark body {
+      background: #070707;
+    }
+
+    html.dark body::before {
       background:
         radial-gradient(ellipse at 15% 85%, rgba(210, 55, 15, 0.85) 0%, transparent 55%),
         radial-gradient(ellipse at 80% 55%, rgba(0, 155, 145, 0.75) 0%, transparent 52%),
         radial-gradient(ellipse at 60% 90%, rgba(220, 110, 20, 0.4) 0%, transparent 40%),
         #070707;
+      animation: dark-bg-shift 20s ease-in-out infinite;
+    }
+
+    @keyframes dark-bg-shift {
+      0%,  100% { filter: hue-rotate(0deg)   brightness(1);    }
+      25%        { filter: hue-rotate(60deg)  brightness(0.92); }
+      50%        { filter: hue-rotate(130deg) brightness(1.05); }
+      75%        { filter: hue-rotate(-40deg) brightness(0.95); }
     }
 
     /* NAV */
@@ -526,9 +555,9 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse at 0% 50%, rgba(230, 70, 20, 0.95) 0%, transparent 70%),
-        radial-gradient(ellipse at 100% 50%, rgba(30, 90, 220, 0.9) 0%, transparent 70%),
-        radial-gradient(ellipse at 50% 50%, rgba(235, 140, 80, 0.4) 0%, transparent 65%),
+        radial-gradient(ellipse at 15% 85%, rgba(210, 55, 15, 0.85) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 55%, rgba(0, 155, 145, 0.75) 0%, transparent 52%),
+        radial-gradient(ellipse at 60% 90%, rgba(220, 110, 20, 0.4) 0%, transparent 40%),
         #ffffff;
       z-index: 500;
       flex-direction: column;
@@ -874,31 +903,82 @@
     }
   </script>
 
-  <!-- STICK FIGURE -->
-  <div id="stickman-wrap">
-    <div id="stickman-bubble"><span id="stickman-msg">¡Hola!</span></div>
-    <svg id="stickman-svg" viewBox="0 0 64 50" width="54" height="54"
-         fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="32" cy="25" r="20" stroke-width="2.5"/>
-      <circle cx="24" cy="22" r="2.5" fill="currentColor" stroke="none"/>
-      <circle cx="40" cy="22" r="2.5" fill="currentColor" stroke="none"/>
-      <path d="M22 30 Q32 39 42 30" stroke-width="2.2" fill="none"/>
-    </svg>
-  </div>
-
+  <!-- NAV ASSISTANT -->
   <style>
-    #stickman-wrap {
+    #nav-assistant {
       position: fixed;
       bottom: 2rem;
       right: 2rem;
       z-index: 990;
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+    }
+
+    #nav-panel {
+      display: none;
+      flex-direction: column;
+      gap: 0.4rem;
+      background: rgba(255,255,255,0.93);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 16px;
+      padding: 1rem;
+      width: 200px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      font-family: 'Inter', sans-serif;
+    }
+
+    html.dark #nav-panel {
+      background: rgba(18,18,18,0.93);
+      border-color: rgba(255,255,255,0.1);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    #nav-panel-title {
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-option {
+      display: flex;
       align-items: center;
-      pointer-events: none;
+      gap: 0.6rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      color: var(--fg);
+      transition: background 0.15s;
+    }
+
+    .nav-option:hover {
+      background: rgba(0,0,0,0.06);
+    }
+
+    html.dark .nav-option:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .nav-option .nav-icon { font-size: 0.9rem; }
+
+    #stickman-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer !important;
       animation: stick-bounce 2.4s ease-in-out infinite;
     }
+
     #stickman-svg { color: var(--fg); }
+
     #stickman-bubble {
       background: rgba(255,255,255,0.85);
       backdrop-filter: blur(6px);
@@ -912,6 +992,7 @@
       white-space: nowrap;
       position: relative;
     }
+
     #stickman-bubble::after {
       content: '';
       position: absolute;
@@ -922,28 +1003,69 @@
       border-top-color: rgba(255,255,255,0.85);
       border-bottom: none;
     }
+
     @keyframes stick-bounce {
       0%, 100% { transform: translateY(0px); }
       50%       { transform: translateY(-5px); }
     }
+
     html.dark #stickman-bubble {
       background: rgba(30,30,30,0.85);
       border-color: rgba(255,255,255,0.1);
       color: #e8e6e1;
     }
+
     html.dark #stickman-bubble::after { border-top-color: rgba(30,30,30,0.85); }
+
     @media (max-width: 640px) {
-      #stickman-wrap { bottom: 1rem; right: 1rem; transform: scale(0.85); transform-origin: bottom right; }
+      #nav-assistant { bottom: 1rem; right: 1rem; }
+      #stickman-wrap { transform: scale(0.85); transform-origin: bottom right; }
     }
   </style>
 
+  <div id="nav-assistant">
+    <div id="nav-panel">
+      <p id="nav-panel-title">¿A dónde vas?</p>
+      <a class="nav-option" href="#">Inicio</a>
+      <a class="nav-option" href="sobre-mi.html">Sobre nosotros</a>
+      <a class="nav-option" href="resenas.html">Reseñas</a>
+      <a class="nav-option" href="#subscribe">Contacto</a>
+    </div>
+    <div id="stickman-wrap" onclick="toggleNavPanel()">
+      <div id="stickman-bubble"><span id="stickman-msg">¿Te ayudo a navegar?</span></div>
+      <svg id="stickman-svg" viewBox="0 0 64 50" width="54" height="54"
+           fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="32" cy="25" r="20" stroke-width="2.5"/>
+        <circle cx="24" cy="22" r="2.5" fill="currentColor" stroke="none"/>
+        <circle cx="40" cy="22" r="2.5" fill="currentColor" stroke="none"/>
+        <path d="M22 30 Q32 39 42 30" stroke-width="2.2" fill="none"/>
+      </svg>
+    </div>
+  </div>
+
   <script>
-    const msgs = ['¡Hola! 👋', '¡Bienvenido!', '¡Qué guapo!', '¡Suscríbete!', '¡Hasta pronto!'];
-    let msgIdx = 0;
-    setInterval(() => {
-      msgIdx = (msgIdx + 1) % msgs.length;
-      document.getElementById('stickman-msg').textContent = msgs[msgIdx];
-    }, 3000);
+    (function() {
+      var open = false;
+      var msgs = ['¿Te ayudo a navegar?', '¡Hola! ¿Cómo estás?', '¿Buscas algo concreto?'];
+      var mi = 0;
+      setInterval(function() {
+        if (!open) {
+          mi = (mi + 1) % msgs.length;
+          var el = document.getElementById('stickman-msg');
+          if (el) el.textContent = msgs[mi];
+        }
+      }, 3000);
+
+      window.toggleNavPanel = function() {
+        open = !open;
+        var panel  = document.getElementById('nav-panel');
+        var wrap   = document.getElementById('stickman-wrap');
+        var bubble = document.getElementById('stickman-bubble');
+        panel.style.display  = open ? 'flex' : 'none';
+        wrap.style.animationPlayState = open ? 'paused' : 'running';
+        bubble.style.display = open ? 'none' : 'block';
+      };
+    })();
   </script>
 
   <div id="cursor"></div>
