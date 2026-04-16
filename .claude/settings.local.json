@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(open \"/Users/lukavangrinsven/Desktop/primera prueba claude/index.html\")",
+      "Bash(lsof -ti:3000)"
+    ]
+  }
+}

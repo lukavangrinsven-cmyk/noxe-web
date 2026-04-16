@@ -725,7 +725,7 @@
   </footer>
 
   <script>
-    const API = 'http://localhost:3000/api/comentarios';
+    const API = '/api/comentarios';
 
     let carruselIndex = 0;
     let carruselTotal = 0;
@@ -825,7 +825,7 @@
     // Visitor counter
     (async function() {
       try {
-        const res  = await fetch('http://localhost:3000/api/visitors', { method: 'POST' });
+        const res  = await fetch('/api/visitors', { method: 'POST' });
         const data = await res.json();
         const target = data.count;
         const el = document.getElementById('visitorCount');

@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 import anthropic
 
-PORT      = 3000
+PORT      = int(os.environ.get('PORT', 3000))
 FILE      = os.path.join(os.path.dirname(__file__), 'opiniones.csv')
 VISITORS  = os.path.join(os.path.dirname(__file__), 'visitors.json')
 STATIC    = os.path.dirname(__file__)
